@@ -45,7 +45,7 @@ Bleibt das Tor auf halber Strecke stehen, ohne den Endschalter „offen“ zu er
 
 ## Voraussetzungen
 
-- ESPHome ab 2026.7.0 (wegen der Plattform `rp2`)
+- ESPHome ab 2026.9.0 (wegen der OTA-Verschlüsselung)
 - Home Assistant mit ESPHome-Integration
 
 ## Installation
@@ -55,6 +55,7 @@ Bleibt das Tor auf halber Strecke stehen, ohne den Endschalter „offen“ zu er
    ```yaml
    wifi_ssid: "WLAN-Name"
    wifi_password: "WLAN-Passwort"
+   rpi_garage__encryption_key: "Schlüssel aus openssl rand -base64 32"
    ```
 
 2. Konfiguration prüfen:
@@ -73,19 +74,19 @@ Bleibt das Tor auf halber Strecke stehen, ohne den Endschalter „offen“ zu er
 
 ## Absicherung
 
-Für den Betrieb sollten API und OTA verschlüsselt sein, weil darüber das Tor bedient und neue Firmware aufgespielt werden kann. Ab ESPHome 2026.9.0 genügt dafür ein gemeinsamer Schlüssel:
+API und OTA sind verschlüsselt, weil darüber das Tor bedient und neue Firmware aufgespielt werden kann. Beide nutzen denselben Schlüssel `rpi_garage__encryption_key` aus der `secrets.yaml`:
 
 ```yaml
 api:
   encryption:
-    key: !secret garage_encryption_key
+    key: !secret rpi_garage__encryption_key
 
 ota:
   - platform: esphome
     encryption:
 ```
 
-Den Schlüssel erzeugt zum Beispiel `openssl rand -base64 32`; er gehört in die `secrets.yaml`.
+Einen Schlüssel erzeugt zum Beispiel `openssl rand -base64 32`. Fragt Home Assistant beim Verbinden danach, denselben Schlüssel dort eintragen.
 
 ## Anpassen
 
